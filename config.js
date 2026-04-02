@@ -69,7 +69,7 @@ const CONFIG = {
   // ── Backend API URL ───────────────────────────────────────
   //  Local: http://localhost:3001
   //  Production (Render): https://your-app.onrender.com
-  API_BASE_URL: 'http://localhost:3001',
+  API_BASE_URL: 'https://pralayshield-backend.onrender.com',
 
   // ── Broadcast — Fast2SMS (India SMS) ─────────────────────
   FAST2SMS_API_KEY: "YOUR_FAST2SMS_API_KEY",
