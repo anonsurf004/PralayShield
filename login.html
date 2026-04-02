@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>PralayShield — Sign In</title>
+  <meta name="description" content="Sign in to PralayShield for real-time location-based disaster alerts."/>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='0.9em' font-size='90'>🛡️</text></svg>"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Orbitron:wght@700;800;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#04080f;--card:rgba(13,19,36,0.92);
+  --border:rgba(99,102,241,0.18);--border-h:rgba(99,102,241,0.5);
+  --blue:#2563eb;--indigo:#6366f1;--purple:#7c3aed;--cyan:#06b6d4;
+  --danger:#ef4444;--success:#10b981;--warn:#f59e0b;
+  --t1:#f1f5f9;--t2:#cbd5e1;--t3:#64748b;
+}
+html,body{height:100%;font-family:'Inter',sans-serif;background:var(--bg);color:var(--t1);overflow-x:hidden}
+
+/* Background */
+.bg{position:fixed;inset:0;z-index:0;
+  background:
+    radial-gradient(ellipse 80% 60% at 15% 10%,rgba(37,99,235,0.13) 0%,transparent 60%),
+    radial-gradient(ellipse 65% 55% at 85% 85%,rgba(124,58,237,0.10) 0%,transparent 60%),
+    linear-gradient(135deg,#020510 0%,#04080f 50%,#060214 100%)}
+.orb{position:absolute;border-radius:50%;filter:blur(90px);animation:ofloat 14s ease-in-out infinite}
+.o1{width:400px;height:400px;background:rgba(37,99,235,0.07);top:-8%;left:-8%;animation-delay:0s}
+.o2{width:300px;height:300px;background:rgba(124,58,237,0.07);bottom:-6%;right:-6%;animation-delay:-5s}
+.o3{width:220px;height:220px;background:rgba(6,182,212,0.05);top:45%;left:55%;animation-delay:-10s}
+@keyframes ofloat{0%,100%{transform:translate(0,0)}40%{transform:translate(18px,-25px)}70%{transform:translate(-12px,18px)}}
+.grid{position:fixed;inset:0;z-index:0;
+  background-image:linear-gradient(rgba(99,102,241,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(99,102,241,0.03) 1px,transparent 1px);
+  background-size:64px 64px}
+
+/* Layout */
+.page{position:relative;z-index:1;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:2rem 1rem}
+.split{display:grid;grid-template-columns:1fr 460px;gap:4rem;max-width:1100px;width:100%;align-items:center}
+
+/* Brand */
+.brand{padding:0.5rem}
+.blogo{display:flex;align-items:center;gap:1rem;margin-bottom:2.5rem}
+.bshield{width:68px;height:68px;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(135deg,rgba(37,99,235,0.2),rgba(124,58,237,0.15));
+  border:1.5px solid rgba(99,102,241,0.35);border-radius:18px;font-size:2.1rem;
+  animation:spulse 3s ease-in-out infinite}
+@keyframes spulse{0%,100%{box-shadow:0 0 20px rgba(37,99,235,0.25)}50%{box-shadow:0 0 45px rgba(37,99,235,0.55),0 0 90px rgba(37,99,235,0.12)}}
+.bname{font-family:'Orbitron',monospace;font-size:1.65rem;font-weight:800;
+  background:linear-gradient(135deg,#60a5fa,#818cf8,#a78bfa);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;letter-spacing:1px}
+.bsub{font-size:0.68rem;color:var(--t3);letter-spacing:2.5px;text-transform:uppercase;margin-top:2px}
+.bh{font-family:'Rajdhani',sans-serif;font-size:2.8rem;font-weight:700;line-height:1.13;margin-bottom:1.25rem;
+  background:linear-gradient(135deg,#f1f5f9,#94a3b8);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.bh span{-webkit-text-fill-color:#60a5fa;color:#60a5fa}
+.bdesc{font-size:0.88rem;color:var(--t3);line-height:1.75;margin-bottom:2rem;max-width:420px}
+.flist{display:flex;flex-direction:column;gap:1rem}
+.fi{display:flex;align-items:center;gap:0.8rem;font-size:0.82rem;color:var(--t2)}
+.ficon{width:34px;height:34px;display:flex;align-items:center;justify-content:center;
+  background:rgba(99,102,241,0.1);border:1px solid rgba(99,102,241,0.2);border-radius:9px;font-size:0.95rem;flex-shrink:0}
+
+/* Auth card */
+.card{background:var(--card);border:1px solid var(--border);border-radius:26px;padding:2.5rem 2.25rem;
+  backdrop-filter:blur(28px);
+  box-shadow:0 30px 70px rgba(0,0,0,0.55),0 0 0 1px rgba(255,255,255,0.04) inset;
+  animation:cin 0.5s cubic-bezier(0.23,1,0.32,1) forwards}
+@keyframes cin{from{opacity:0;transform:translateY(22px) scale(0.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+
+/* Toggle */
+.toggle{display:flex;background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:13px;padding:4px;margin-bottom:2rem}
+.tbtn{flex:1;padding:0.62rem;border:none;background:transparent;color:var(--t3);
+  font-family:'Inter',sans-serif;font-size:0.85rem;font-weight:600;border-radius:10px;cursor:pointer;transition:all 0.25s}
+.tbtn.active{background:linear-gradient(135deg,var(--blue),var(--indigo));color:#fff;box-shadow:0 4px 14px rgba(37,99,235,0.38)}
+
+/* Forms */
+.fsec{display:none}.fsec.active{display:block}
+.ftitle{font-family:'Rajdhani',sans-serif;font-size:1.5rem;font-weight:700;margin-bottom:0.25rem}
+.fsub{font-size:0.77rem;color:var(--t3);margin-bottom:1.75rem}
+.fg{margin-bottom:1.1rem;position:relative}
+.flabel{display:block;font-size:0.72rem;font-weight:600;color:var(--t3);letter-spacing:0.7px;text-transform:uppercase;margin-bottom:0.38rem}
+.finput{width:100%;padding:0.73rem 1rem 0.73rem 2.65rem;
+  background:rgba(255,255,255,0.04);border:1.5px solid rgba(99,102,241,0.18);border-radius:10px;
+  color:var(--t1);font-family:'Inter',sans-serif;font-size:0.87rem;outline:none;transition:all 0.2s}
+.finput::placeholder{color:var(--t3)}
+.finput:focus{border-color:var(--blue);background:rgba(37,99,235,0.06);box-shadow:0 0 0 3px rgba(37,99,235,0.13)}
+.finput.err{border-color:var(--danger);box-shadow:0 0 0 3px rgba(239,68,68,0.13)}
+.iico{position:absolute;left:0.82rem;bottom:0.77rem;font-size:0.9rem;pointer-events:none}
+
+/* Geo row */
+.grow{display:flex;gap:0.6rem;align-items:flex-end;margin-bottom:1.1rem}
+.grow .fg{flex:1;margin-bottom:0}
+.gbtn{padding:0.72rem 0.85rem;background:linear-gradient(135deg,rgba(37,99,235,0.14),rgba(99,102,241,0.09));
+  border:1.5px solid rgba(37,99,235,0.28);border-radius:10px;color:#60a5fa;
+  font-size:0.78rem;font-weight:600;cursor:pointer;white-space:nowrap;transition:all 0.2s;flex-shrink:0}
+.gbtn:hover:not(:disabled){background:rgba(37,99,235,0.24);border-color:rgba(37,99,235,0.5);box-shadow:0 0 12px rgba(37,99,235,0.2)}
+.gbtn:disabled{opacity:0.5;cursor:default}
+.gstat{font-size:0.72rem;padding:0.42rem 0.8rem;border-radius:8px;margin-bottom:1rem;display:none}
+.gstat.detecting{display:flex;align-items:center;gap:0.42rem;background:rgba(37,99,235,0.08);border:1px solid rgba(37,99,235,0.22);color:#60a5fa}
+.gstat.found{display:flex;align-items:center;gap:0.42rem;background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.22);color:#34d399}
+.gstat.failed{display:flex;align-items:center;gap:0.42rem;background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.22);color:#fbbf24}
+.gpulse{width:7px;height:7px;border-radius:50%;background:currentColor;animation:pd 1s ease infinite}
+@keyframes pd{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.4;transform:scale(0.75)}}
+
+/* Submit */
+.sbtn{width:100%;padding:0.85rem;background:linear-gradient(135deg,var(--blue),var(--indigo));
+  border:none;border-radius:12px;color:#fff;font-family:'Inter',sans-serif;
+  font-size:0.92rem;font-weight:700;cursor:pointer;letter-spacing:0.4px;
+  box-shadow:0 5px 22px rgba(37,99,235,0.38);margin-top:0.5rem;position:relative;overflow:hidden;transition:all 0.25s}
+.sbtn::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,0.09),transparent);border-radius:inherit}
+.sbtn:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 9px 30px rgba(37,99,235,0.48)}
+.sbtn:active{transform:translateY(0)}
+.sbtn:disabled{opacity:0.7;cursor:default;transform:none}
+.sbtn.ld .btext{opacity:0}
+.spin{display:none;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  width:18px;height:18px;border:2px solid rgba(255,255,255,0.3);border-top-color:#fff;border-radius:50%;animation:spin 0.7s linear infinite}
+.sbtn.ld .spin{display:block}
+@keyframes spin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+
+/* Alerts */
+.falert{padding:0.72rem 1rem;border-radius:10px;font-size:0.79rem;font-weight:500;margin-bottom:1rem;display:none;align-items:center;gap:0.5rem;line-height:1.4}
+.falert.err{display:flex;background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.25);color:#f87171}
+.falert.ok{display:flex;background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.25);color:#34d399}
+
+/* Footer */
+.ffooter{margin-top:1.5rem;text-align:center;font-size:0.73rem;color:var(--t3)}
+.ffooter a{color:var(--indigo);font-weight:600;text-decoration:none}
+.ffooter a:hover{text-decoration:underline}
+
+/* Stats */
+.srow{display:flex;justify-content:space-around;padding:1.25rem 0 0;border-top:1px solid var(--border);margin-top:1.5rem}
+.sitem{text-align:center}
+.sval{font-family:'Orbitron',monospace;font-size:1rem;font-weight:700;color:var(--blue)}
+.slbl{font-size:0.65rem;color:var(--t3);margin-top:3px}
+
+/* Success */
+.succ{display:none;text-align:center;padding:1.5rem 0;animation:sbounce 0.5s cubic-bezier(0.23,1,0.32,1) forwards}
+@keyframes sbounce{0%{opacity:0;transform:scale(0.8)}60%{transform:scale(1.12)}100%{opacity:1;transform:scale(1)}}
+.sicon{font-size:3.2rem;margin-bottom:0.75rem}
+.stitle{font-family:'Rajdhani',sans-serif;font-size:1.5rem;font-weight:700;color:var(--success);margin-bottom:0.3rem}
+.ssub{font-size:0.79rem;color:var(--t3)}
+.rbar{height:3px;border-radius:99px;background:linear-gradient(90deg,var(--success),#34d399);margin-top:1rem;animation:fillbar 2.2s linear forwards}
+@keyframes fillbar{from{width:0}to{width:100%}}
+
+@media(max-width:768px){.split{grid-template-columns:1fr}.brand{display:none}.card{padding:2rem 1.5rem}}
+</style>
+</head>
+<body>
+<div class="bg"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div></div>
+<div class="grid"></div>
+
+<div class="page">
+  <div class="split">
+
+    <!-- Brand side -->
+    <div class="brand">
+      <div class="blogo">
+        <div class="bshield">🛡️</div>
+        <div>
+          <div class="bname">PralayShield</div>
+          <div class="bsub">Disaster Management System</div>
+        </div>
+      </div>
+      <h1 class="bh">Get Alerts That<br><span>Matter to You</span></h1>
+      <p class="bdesc">Sign up once and PralayShield auto-detects your location and sends disaster alerts only for your area — no noise, just what's critical near you.</p>
+      <div class="flist">
+        <div class="fi"><div class="ficon">📍</div><span>Auto-detects your district &amp; state via GPS</span></div>
+        <div class="fi"><div class="ficon">📧</div><span>Emails you only when disasters occur near you</span></div>
+        <div class="fi"><div class="ficon">🚨</div><span>Critical, High &amp; Medium severity notifications</span></div>
+        <div class="fi"><div class="ficon">🗺️</div><span>Live map with 1,240+ sensors across India</span></div>
+        <div class="fi"><div class="ficon">🔒</div><span>Data stays on your PC — stored in Excel locally</span></div>
+      </div>
+    </div>
+
+    <!-- Auth card -->
+    <div class="card" id="auth-card">
+      <div class="toggle">
+        <button class="tbtn active" id="btn-login-tab" onclick="switchTab('login')">Sign In</button>
+        <button class="tbtn"        id="btn-signup-tab" onclick="switchTab('signup')">Sign Up</button>
+      </div>
+
+      <!-- LOGIN -->
+      <div class="fsec active" id="sec-login">
+        <div class="ftitle">Welcome Back 👋</div>
+        <div class="fsub">Sign in to access your personalized alert dashboard</div>
+        <div class="falert" id="login-alert"></div>
+        <form id="login-form" onsubmit="doLogin(event)">
+          <div class="fg">
+            <label class="flabel">Email Address</label>
+            <span class="iico">📧</span>
+            <input type="email" class="finput" id="l-email" placeholder="you@example.com" required autocomplete="email"/>
+          </div>
+          <div class="fg">
+            <label class="flabel">Password</label>
+            <span class="iico">🔒</span>
+            <input type="password" class="finput" id="l-pwd" placeholder="Your password" required minlength="6" autocomplete="current-password"/>
+          </div>
+          <button type="submit" class="sbtn" id="login-btn">
+            <span class="btext">🔐 Sign In to PralayShield</span>
+            <div class="spin"></div>
+          </button>
+        </form>
+        <div class="ffooter">No account? <a href="#" onclick="switchTab('signup');return false">Create one free →</a></div>
+        <div class="srow">
+          <div class="sitem"><div class="sval">1,240+</div><div class="slbl">Live Sensors</div></div>
+          <div class="sitem"><div class="sval">247</div><div class="slbl">Districts</div></div>
+          <div class="sitem"><div class="sval">24/7</div><div class="slbl">Monitoring</div></div>
+        </div>
+      </div>
+
+      <!-- SIGNUP -->
+      <div class="fsec" id="sec-signup">
+        <div class="ftitle">Create Account 🛡️</div>
+        <div class="fsub">Receive location-based disaster alerts in your email</div>
+        <div class="falert" id="signup-alert"></div>
+        <form id="signup-form" onsubmit="doSignup(event)">
+          <div class="fg">
+            <label class="flabel">Full Name</label>
+            <span class="iico">👤</span>
+            <input type="text" class="finput" id="s-name" placeholder="Your name" required autocomplete="name"/>
+          </div>
+          <div class="fg">
+            <label class="flabel">Email Address</label>
+            <span class="iico">📧</span>
+            <input type="email" class="finput" id="s-email" placeholder="you@example.com" required autocomplete="email"/>
+          </div>
+          <div class="fg">
+            <label class="flabel">Password</label>
+            <span class="iico">🔒</span>
+            <input type="password" class="finput" id="s-pwd" placeholder="Min. 6 characters" required minlength="6" autocomplete="new-password"/>
+          </div>
+
+          <label class="flabel" style="margin-bottom:0.4rem">Your Location (for area alert filtering)</label>
+          <div class="grow">
+            <div class="fg"><span class="iico">🗺️</span><input type="text" class="finput" id="s-state" placeholder="State" required/></div>
+            <div class="fg"><span class="iico">🏙️</span><input type="text" class="finput" id="s-district" placeholder="District"/></div>
+            <button type="button" class="gbtn" id="geo-btn" onclick="detectGeo()">📡 Auto-Detect</button>
+          </div>
+          <div class="gstat" id="geo-stat"><div class="gpulse"></div><span id="geo-msg">Detecting...</span></div>
+
+          <input type="hidden" id="s-city"/>
+          <input type="hidden" id="s-lat"/>
+          <input type="hidden" id="s-lng"/>
+
+          <button type="submit" class="sbtn" id="signup-btn">
+            <span class="btext">🚀 Create My Account</span>
+            <div class="spin"></div>
+          </button>
+        </form>
+        <div class="ffooter">Already registered? <a href="#" onclick="switchTab('login');return false">Sign in →</a></div>
+      </div>
+
+      <!-- SUCCESS -->
+      <div class="succ" id="succ-panel">
+        <div class="sicon">✅</div>
+        <div class="stitle" id="succ-title">Welcome to PralayShield!</div>
+        <div class="ssub" id="succ-sub">Redirecting to dashboard...</div>
+        <div class="rbar"></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const API = 'http://localhost:3001';
+let geoData = null;
+
+function switchTab(t) {
+  document.getElementById('sec-login').classList.toggle('active', t==='login');
+  document.getElementById('sec-signup').classList.toggle('active', t==='signup');
+  document.getElementById('btn-login-tab').classList.toggle('active', t==='login');
+  document.getElementById('btn-signup-tab').classList.toggle('active', t==='signup');
+  clearAlerts();
+}
+function clearAlerts() {
+  ['login-alert','signup-alert'].forEach(id => {
+    const el = document.getElementById(id);
+    el.className = 'falert'; el.textContent = '';
+  });
+}
+function showAlert(id, type, msg) {
+  const el = document.getElementById(id);
+  el.className = 'falert ' + type;
+  el.innerHTML = (type==='err'?'⚠️ ':'✅ ') + msg;
+}
+function setLoading(id, v) {
+  const b = document.getElementById(id);
+  b.disabled = v; b.classList.toggle('ld', v);
+}
+
+// Geo detection
+function setGeoStat(type, msg) {
+  const el = document.getElementById('geo-stat');
+  el.className = 'gstat ' + type;
+  document.getElementById('geo-msg').textContent = msg;
+}
+async function reverseGeocode(lat, lng) {
+  try {
+    const r = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&zoom=10&addressdetails=1`,{headers:{'Accept-Language':'en'}});
+    const d = await r.json();
+    const a = d.address || {};
+    return {
+      state:    a.state || '',
+      district: a.county || a.city_district || a.city || a.town || a.village || '',
+      city:     a.city  || a.town || a.village || '',
+    };
+  } catch(e) { return null; }
+}
+async function detectGeo() {
+  if (!navigator.geolocation) { setGeoStat('failed','GPS not supported — type manually'); return; }
+  const btn = document.getElementById('geo-btn');
+  btn.disabled = true; btn.textContent = '⏳ Detecting...';
+  setGeoStat('detecting','Detecting your GPS location...');
+  navigator.geolocation.getCurrentPosition(async pos => {
+    const { latitude:lat, longitude:lng } = pos.coords;
+    setGeoStat('detecting','Looking up address...');
+    const g = await reverseGeocode(lat, lng);
+    if (g) {
+      document.getElementById('s-state').value    = g.state;
+      document.getElementById('s-district').value = g.district;
+      document.getElementById('s-city').value     = g.city;
+      document.getElementById('s-lat').value      = lat.toFixed(6);
+      document.getElementById('s-lng').value      = lng.toFixed(6);
+      geoData = { lat, lng, ...g };
+      setGeoStat('found', `📍 Detected: ${g.district ? g.district+', ':''} ${g.state}`);
+    } else {
+      document.getElementById('s-lat').value = lat.toFixed(6);
+      document.getElementById('s-lng').value = lng.toFixed(6);
+      setGeoStat('failed','Address lookup failed — type your State & District');
+    }
+    btn.disabled = false; btn.textContent = '🔄 Re-detect';
+  }, () => {
+    setGeoStat('failed','GPS unavailable — type your State & District manually');
+    btn.disabled = false; btn.textContent = '📡 Auto-Detect';
+  }, { timeout:10000, enableHighAccuracy:false });
+}
+
+// Login
+async function doLogin(e) {
+  e.preventDefault(); clearAlerts();
+  const email = document.getElementById('l-email').value.trim();
+  const pwd   = document.getElementById('l-pwd').value;
+  setLoading('login-btn', true);
+  try {
+    const r = await fetch(`${API}/api/login`, {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ email, password: pwd })
+    });
+    const d = await r.json();
+    if (d.success) {
+      localStorage.setItem('ps_user', JSON.stringify(d.user));
+      showSuccess(`Welcome back, ${d.user.Name || email.split('@')[0]}!`, 'Loading your alert dashboard...');
+    } else {
+      showAlert('login-alert','err', d.error || 'Login failed.');
+    }
+  } catch(err) {
+    showAlert('login-alert','err','Cannot reach server. Make sure start.bat is running.');
+  }
+  setLoading('login-btn', false);
+}
+
+// Signup
+async function doSignup(e) {
+  e.preventDefault(); clearAlerts();
+  const name     = document.getElementById('s-name').value.trim();
+  const email    = document.getElementById('s-email').value.trim();
+  const pwd      = document.getElementById('s-pwd').value;
+  const state    = document.getElementById('s-state').value.trim();
+  const district = document.getElementById('s-district').value.trim();
+  const city     = document.getElementById('s-city').value;
+  const lat      = document.getElementById('s-lat').value;
+  const lng      = document.getElementById('s-lng').value;
+
+  if (!state) { showAlert('signup-alert','err','Please enter your State so we can filter alerts for your area.'); return; }
+
+  setLoading('signup-btn', true);
+  try {
+    const r = await fetch(`${API}/api/register`, {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ name, email, password:pwd, state, district, city, lat, lng })
+    });
+    const d = await r.json();
+    if (d.success) {
+      localStorage.setItem('ps_user', JSON.stringify(d.user));
+      showSuccess(`Welcome, ${d.user.Name}!`, `You'll get alerts for ${state}${district?' — '+district:''}`);
+    } else {
+      showAlert('signup-alert','err', d.error || 'Registration failed.');
+    }
+  } catch(err) {
+    showAlert('signup-alert','err','Cannot reach server. Please run start.bat first.');
+  }
+  setLoading('signup-btn', false);
+}
+
+function showSuccess(title, sub) {
+  document.getElementById('sec-login').style.display  = 'none';
+  document.getElementById('sec-signup').style.display = 'none';
+  document.querySelector('.toggle').style.display     = 'none';
+  document.getElementById('succ-title').textContent   = title;
+  document.getElementById('succ-sub').textContent     = sub;
+  document.getElementById('succ-panel').style.display = 'block';
+  setTimeout(() => { window.location.href = 'index.html'; }, 2300);
+}
+
+// Redirect if already logged in
+window.addEventListener('load', () => {
+  try {
+    const u = JSON.parse(localStorage.getItem('ps_user') || 'null');
+    if (u && u.Email) window.location.href = 'index.html';
+  } catch(e) { localStorage.removeItem('ps_user'); }
+});
+
+// Auto-detect on switch to signup
+document.getElementById('btn-signup-tab').addEventListener('click', () => {
+  if (!geoData) setTimeout(() => detectGeo(), 500);
+});
+</script>
+</body>
+</html>

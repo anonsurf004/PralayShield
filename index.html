@@ -1,0 +1,1217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <!-- Mobile Optimized Viewport -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0" />
+  <!-- iOS / Android PWA Meta -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="PralayShield" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="format-detection" content="telephone=no" />
+  <title>PralayShield — Intelligent Disaster Management System | India</title>
+  <meta name="description" content="PralayShield is India's most advanced multi-sensor disaster monitoring and management platform. Real-time alerts, seismic tracking, flood monitoring, and AI-powered emergency response." />
+  <meta name="keywords" content="disaster management, India, NDRF, flood alert, earthquake monitoring, cyclone tracking, PralayShield" />
+  <meta name="theme-color" content="#2563eb" />
+
+  <!-- Open Graph -->
+  <meta property="og:title" content="PralayShield — Intelligent Disaster Management" />
+  <meta property="og:description" content="Multi-sensor real-time disaster monitoring system for India" />
+  <meta property="og:type" content="website" />
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='0.9em' font-size='90'>🛡️</text></svg>" />
+
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="css/style.css" />
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js" defer></script>
+
+  <!-- Leaflet.js — OpenStreetMap -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+</head>
+
+<body>
+  <!-- ── Toast Container ─────────────────────────────────── -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- ── Navigation ─────────────────────────────────────── -->
+  <nav class="navbar" role="navigation" aria-label="Main navigation">
+    <a href="#" class="nav-logo" onclick="App.navigateTo('dashboard'); return false;" aria-label="PralayShield Home">
+      <div class="nav-logo-icon" aria-hidden="true">🛡️</div>
+      <div>
+        <div class="nav-logo-text">PralayShield</div>
+        <div class="nav-logo-sub">Disaster Management System</div>
+      </div>
+    </a>
+
+    <ul class="nav-links" role="list">
+      <li>
+        <a href="#" class="nav-link active" data-section="dashboard" id="nav-dashboard" aria-label="Dashboard">
+          <span aria-hidden="true">📊</span> Dashboard
+        </a>
+      </li>
+      <li>
+        <a href="#" class="nav-link" data-section="map" id="nav-map" aria-label="Live Map">
+          <span aria-hidden="true">🗺️</span> Live Map
+        </a>
+      </li>
+      <li>
+        <a href="#" class="nav-link" data-section="analytics" id="nav-analytics" aria-label="Analytics">
+          <span aria-hidden="true">📈</span> Analytics
+        </a>
+      </li>
+      <li>
+        <a href="#" class="nav-link" data-section="alerts" id="nav-alerts" aria-label="Alerts">
+          <span aria-hidden="true">🚨</span> Alerts
+        </a>
+      </li>
+      <li>
+        <a href="#" class="nav-link" data-section="authority" id="nav-authority" aria-label="Authority Panel">
+          <span aria-hidden="true">🏛️</span> Authority Panel
+        </a>
+      </li>
+      <li>
+        <a href="#" class="nav-link" data-section="broadcast" id="nav-broadcast" aria-label="Broadcast Alerts"
+          style="color:#ef4444; font-weight:700; padding-right:0.5rem;">
+          <span aria-hidden="true">📣</span> Broadcast
+        </a>
+      </li>
+    </ul>
+
+    <div class="nav-right">
+      <div class="nav-status" role="status" aria-live="polite">
+        <div class="status-dot" aria-hidden="true"></div>
+        System Live
+      </div>
+      <!-- Firebase status badge -->
+      <div id="firebase-status" class="nav-status" title="Firebase Realtime Database status"
+        style="font-size:0.7rem; color:#94a3b8; background:rgba(148,163,184,0.05); border:1px solid rgba(148,163,184,0.2); border-radius:99px; padding:0.3rem 0.7rem; gap:0.35rem; cursor:default; white-space:nowrap;">
+        <span>📡</span><span>Local Mode</span>
+      </div>
+      <!-- Raspberry Pi live sensor badge -->
+      <div id="pi-status-badge" class="nav-status" title="Raspberry Pi sensor node at 192.168.137.146"
+        style="font-size:0.7rem; color:#f59e0b; background:rgba(245,158,11,0.06); border:1px solid rgba(245,158,11,0.25); border-radius:99px; padding:0.3rem 0.7rem; gap:0.35rem; cursor:default; white-space:nowrap;">
+        <span>🍓</span><span>Pi Offline</span>
+      </div>
+      <div class="nav-status" title="All Critical/High alerts auto-forwarded to registered users in their area"
+        style="font-size:0.7rem; color:#6366f1; background:rgba(99,102,241,0.08); border:1px solid rgba(99,102,241,0.2); border-radius:99px; padding:0.3rem 0.7rem; gap:0.35rem; cursor:default; white-space:nowrap;">
+        <span>📧</span>
+        <span class="hide-on-mobile" id="nav-email-label">Geo-Alerts ON</span>
+        <span class="show-on-mobile">✓ Email</span>
+      </div>
+      <!-- Logged-in user pill -->
+      <div id="user-pill" style="display:none; align-items:center; gap:0.5rem;
+        font-size:0.72rem; background:rgba(16,185,129,0.07); border:1px solid rgba(16,185,129,0.25);
+        border-radius:99px; padding:0.3rem 0.85rem; white-space:nowrap; max-width:200px; overflow:hidden; text-overflow:ellipsis;">
+        <span>👤</span>
+        <span id="user-pill-name" style="color:#34d399; font-weight:600;">User</span>
+        <span id="user-pill-loc" style="color:#64748b;"></span>
+      </div>
+      <button id="logout-btn" onclick="psLogout()" title="Sign out of PralayShield"
+        style="display:none; align-items:center; gap:0.35rem; padding:0.32rem 0.75rem;
+        font-size:0.72rem; font-weight:700; color:#f87171; background:rgba(239,68,68,0.07);
+        border:1px solid rgba(239,68,68,0.22); border-radius:99px; cursor:pointer;
+        font-family:'Inter',sans-serif; transition:all 0.2s; white-space:nowrap;"
+        onmouseover="this.style.background='rgba(239,68,68,0.15)'"
+        onmouseout="this.style.background='rgba(239,68,68,0.07)'">
+        🚪 Sign Out
+      </button>
+      <button
+        class="nav-btn"
+        id="alert-bell-btn"
+        aria-label="View alerts"
+        onclick="App.navigateTo('alerts')"
+        title="View all alerts"
+      >
+        🔔
+        <span class="nav-badge" id="alert-badge" aria-label="12 active alerts">12</span>
+      </button>
+      <button
+        class="nav-btn"
+        id="hamburger-btn"
+        aria-label="Open mobile menu"
+        style="display:none;"
+        onclick="document.getElementById('mobile-menu').classList.toggle('open')"
+      >
+        ☰
+      </button>
+    </div>
+  </nav>
+
+  <!-- ── Mobile Menu ─────────────────────────────────────── -->
+  <div id="mobile-menu" style="
+    display:none; position:fixed; top:70px; left:0; right:0; z-index:999;
+    background:rgba(255,255,255,0.97); backdrop-filter:blur(24px);
+    border-bottom:1px solid var(--border); padding:1rem;
+    flex-direction:column; gap:0.5rem;
+  ">
+    <a href="#" class="nav-link" data-section="dashboard" style="padding:0.75rem 1rem; border-radius:8px; display:flex; gap:0.5rem; text-decoration:none; color:var(--text-secondary); font-weight:500;" onclick="App.navigateTo('dashboard')">📊 Dashboard</a>
+    <a href="#" class="nav-link" data-section="map" style="padding:0.75rem 1rem; border-radius:8px; display:flex; gap:0.5rem; text-decoration:none; color:var(--text-secondary); font-weight:500;" onclick="App.navigateTo('map')">🗺️ Live Map</a>
+    <a href="#" class="nav-link" data-section="analytics" style="padding:0.75rem 1rem; border-radius:8px; display:flex; gap:0.5rem; text-decoration:none; color:var(--text-secondary); font-weight:500;" onclick="App.navigateTo('analytics')">📈 Analytics</a>
+    <a href="#" class="nav-link" data-section="alerts" style="padding:0.75rem 1rem; border-radius:8px; display:flex; gap:0.5rem; text-decoration:none; color:var(--text-secondary); font-weight:500;" onclick="App.navigateTo('alerts')">🚨 Alerts</a>
+    <a href="#" class="nav-link" data-section="authority" style="padding:0.75rem 1rem; border-radius:8px; display:flex; gap:0.5rem; text-decoration:none; color:var(--text-secondary); font-weight:500;" onclick="App.navigateTo('authority')">🏛️ Authority Panel</a>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════ -->
+  <!--   MAIN CONTENT                                         -->
+  <!-- ══════════════════════════════════════════════════════ -->
+  <main class="main-content" id="main-content">
+
+    <!-- ═══════════════════════════════════════════════════ -->
+    <!--   SECTION 1: DASHBOARD                              -->
+    <!-- ═══════════════════════════════════════════════════ -->
+    <section class="section active" id="section-dashboard" aria-label="Dashboard">
+
+      <!-- Hero Banner -->
+      <div class="hero-banner" role="banner">
+        <div class="hero-text">
+          <h1>PralayShield Command Center</h1>
+          <p>Real-time intelligent disaster monitoring for India — integrating 1,240+ sensors across 247 districts with AI-powered threat analysis.</p>
+          <div style="display:flex; gap:0.75rem; margin-top:1.25rem; flex-wrap:wrap;">
+            <button class="btn btn-primary" onclick="App.navigateTo('map')">🗺️ View Live Map</button>
+            <button class="btn btn-outline" onclick="App.navigateTo('analytics')">📊 Analytics</button>
+            <button class="btn btn-outline" onclick="Chatbot.togglePanel()">🤖 AI Assistant</button>
+          </div>
+        </div>
+        <div class="hero-stats">
+          <div class="hero-stat">
+            <span class="hero-stat-value" id="hero-alerts">12</span>
+            <span class="hero-stat-label">Active Alerts</span>
+          </div>
+          <div class="hero-stat">
+            <span class="hero-stat-value">247</span>
+            <span class="hero-stat-label">Districts</span>
+          </div>
+          <div class="hero-stat">
+            <span class="hero-stat-value">1.4M</span>
+            <span class="hero-stat-label">At Risk</span>
+          </div>
+          <div class="hero-stat">
+            <span class="hero-stat-value">89</span>
+            <span class="hero-stat-label">Responders</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Alert Ticker -->
+      <div class="alert-ticker" role="marquee" aria-label="Live disaster alerts">
+        <div class="ticker-label">
+          <span>🔴</span> LIVE ALERTS
+        </div>
+        <div class="ticker-content" id="ticker-content">
+          Loading alerts...
+        </div>
+      </div>
+
+      <!-- KPI Grid -->
+      <div class="kpi-grid" id="kpi-grid" role="list" aria-label="Key performance indicators">
+        <!-- Rendered by dashboard.js -->
+      </div>
+
+      <!-- Weather Strip -->
+      <div class="section-header" style="margin-bottom:1rem;">
+        <div class="section-title">
+          <div class="section-icon" style="width:36px;height:36px;font-size:1rem;">🌦️</div>
+          <h3>Live Weather Conditions — Major Cities</h3>
+        </div>
+        <button class="btn btn-outline btn-sm" onclick="Dashboard.renderWeatherStrip()">
+          🔄 Refresh
+        </button>
+      </div>
+      <div class="weather-strip" id="weather-strip" role="list" aria-label="Weather across Indian cities">
+        <!-- Rendered by dashboard.js -->
+      </div>
+
+      <!-- Sensor Cards -->
+      <div class="section-header" style="margin-bottom:1rem;">
+        <div class="section-title">
+          <div class="section-icon" style="width:36px;height:36px;font-size:1rem;">📡</div>
+          <h3>Real-Time Sensor Network</h3>
+        </div>
+        <div class="nav-status" style="font-size:0.75rem;">
+          <div class="status-dot"></div>
+          Live Update: 5s interval
+        </div>
+      </div>
+      <div class="sensor-grid" id="sensor-grid" role="list" aria-label="Sensor readings">
+        <!-- Rendered by dashboard.js -->
+      </div>
+
+      <!-- Risk Gauges Row -->
+      <div class="section-header" style="margin-top:0.5rem; margin-bottom:1rem;">
+        <div class="section-title">
+          <div class="section-icon" style="width:36px;height:36px;font-size:1rem;">🎯</div>
+          <h3>National Risk Assessment</h3>
+        </div>
+      </div>
+      <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:1.25rem; margin-bottom:2rem;">
+        <div class="risk-gauge-container glass-card">
+          <canvas id="gauge-overall" width="200" height="110"></canvas>
+          <div class="risk-gauge-value" style="color:#f59e0b;">64%</div>
+          <div class="risk-gauge-label">Overall Nation Risk</div>
+        </div>
+        <div class="risk-gauge-container glass-card">
+          <canvas id="gauge-flood" width="200" height="110"></canvas>
+          <div class="risk-gauge-value" style="color:#2563eb;">82%</div>
+          <div class="risk-gauge-label">Flood Risk Index</div>
+        </div>
+        <div class="risk-gauge-container glass-card">
+          <canvas id="gauge-seismic" width="200" height="110"></canvas>
+          <div class="risk-gauge-value" style="color:#ef4444;">45%</div>
+          <div class="risk-gauge-label">Seismic Activity</div>
+        </div>
+        <div class="risk-gauge-container glass-card">
+          <canvas id="gauge-weather" width="200" height="110"></canvas>
+          <div class="risk-gauge-value" style="color:#7c3aed;">58%</div>
+          <div class="risk-gauge-label">Adverse Weather</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════════ -->
+    <!--   SECTION 2: LIVE MAP                               -->
+    <!-- ═══════════════════════════════════════════════════ -->
+    <section class="section" id="section-map" aria-label="Live disaster map">
+      <div class="section-header">
+        <div class="section-title">
+          <div class="section-icon">🗺️</div>
+          <div>
+            <h2>Live Disaster Map — OpenStreetMap</h2>
+            <p style="font-size:0.82rem; color:var(--text-muted); margin-top:0.2rem;">Real-time India-wide sensor network, flood zones, fire alerts, evacuation routes &amp; weather overlays</p>
+          </div>
+        </div>
+        <div style="display:flex; gap:0.75rem; flex-wrap:wrap; align-items:center;">
+          <div class="nav-status" style="font-size:0.72rem;">
+            <div class="status-dot"></div>
+            <span id="map-zoom-display">Zoom: 5</span>
+          </div>
+          <button class="btn btn-outline btn-sm" onclick="MapModule.resetView()">🏠 Reset View</button>
+          <button class="btn btn-outline btn-sm" id="btn-heatmap" onclick="MapModule.toggleHeatmap(); this.classList.toggle('btn-primary');">🔥 Fire Layer</button>
+          <button class="btn btn-outline btn-sm" onclick="MapModule.flyToUser()" title="Jump to your location on the map">📍 My Location</button>
+          <button class="btn btn-outline btn-sm" onclick="Alerts.showToast('medium', 'Map exported', 'Disaster zone map snapshot saved')">📥 Export</button>
+        </div>
+      </div>
+
+      <!-- Quick-fly zone buttons -->
+      <div style="display:flex; gap:0.5rem; margin-bottom:1.25rem; flex-wrap:wrap; align-items:center;">
+        <span style="font-size:0.76rem; font-weight:700; color:var(--text-muted); margin-right:0.25rem;">⚡ Jump to:</span>
+        <button class="btn btn-outline btn-sm" onclick="MapModule.flyToZone(26.14,91.74,9)">🌊 Brahmaputra</button>
+        <button class="btn btn-outline btn-sm" onclick="MapModule.flyToZone(20.30,86.10,8)">🌀 Odisha Coast</button>
+        <button class="btn btn-outline btn-sm" onclick="MapModule.flyToZone(31.10,77.17,8)">🪨 Himalayas</button>
+        <button class="btn btn-outline btn-sm" onclick="MapModule.flyToZone(13.22,80.32,11)">🔥 Chennai Fire</button>
+        <button class="btn btn-outline btn-sm" onclick="MapModule.flyToZone(28.61,77.21,10)">💨 Delhi AQ</button>
+        <button class="btn btn-outline btn-sm" onclick="MapModule.flyToZone(20.3,88.0,7)">🌀 Bay Cyclone</button>
+      </div>
+
+      <!-- Map + Side Panel Layout -->
+      <div style="display:grid; grid-template-columns: 1fr 220px; gap:1rem; align-items:start;">
+
+        <!-- Map Container -->
+        <div class="map-container" style="position:relative;">
+          <div id="osm-map" style="width:100%; height:580px; border-radius:var(--radius-xl); z-index:1;" role="application" aria-label="Interactive OpenStreetMap disaster map of India"></div>
+        </div>
+
+        <!-- Side Control Panel -->
+        <div style="display:flex; flex-direction:column; gap:1rem;">
+
+          <!-- Layer Toggles -->
+          <div class="glass-card" style="padding:1rem;">
+            <div style="font-family:'Rajdhani',sans-serif; font-weight:700; font-size:0.9rem; margin-bottom:0.75rem; display:flex; align-items:center; gap:0.4rem;">🗂️ Map Layers</div>
+            <div id="map-layer-panel" style="display:flex; flex-direction:column; gap:0.2rem;"></div>
+          </div>
+
+          <!-- Live Stats -->
+          <div class="glass-card" style="padding:1rem;">
+            <div style="font-family:'Rajdhani',sans-serif; font-weight:700; font-size:0.9rem; margin-bottom:0.75rem;">📊 Live Stats</div>
+            <div style="display:flex; flex-direction:column; gap:0.4rem;">
+              <div style="display:flex; justify-content:space-between; font-size:0.75rem; padding:0.3rem 0; border-bottom:1px solid var(--border);">
+                <span style="color:var(--text-muted);">Active Zones</span>
+                <span style="font-weight:700; font-family:Orbitron,monospace; color:#ef4444;">8</span>
+              </div>
+              <div style="display:flex; justify-content:space-between; font-size:0.75rem; padding:0.3rem 0; border-bottom:1px solid var(--border);">
+                <span style="color:var(--text-muted);">Sensors Online</span>
+                <span style="font-weight:700; font-family:Orbitron,monospace; color:#10b981;">12/12</span>
+              </div>
+              <div style="display:flex; justify-content:space-between; font-size:0.75rem; padding:0.3rem 0; border-bottom:1px solid var(--border);">
+                <span style="color:var(--text-muted);">Fire Alerts</span>
+                <span style="font-weight:700; font-family:Orbitron,monospace; color:#f97316;">5</span>
+              </div>
+              <div style="display:flex; justify-content:space-between; font-size:0.75rem; padding:0.3rem 0; border-bottom:1px solid var(--border);">
+                <span style="color:var(--text-muted);">Evac Routes</span>
+                <span style="font-weight:700; font-family:Orbitron,monospace; color:#10b981;">5 Open</span>
+              </div>
+              <div style="display:flex; justify-content:space-between; font-size:0.75rem; padding:0.3rem 0; border-bottom:1px solid var(--border);">
+                <span style="color:var(--text-muted);">Rescue Teams</span>
+                <span style="font-weight:700; font-family:Orbitron,monospace; color:#2563eb;">5</span>
+              </div>
+              <div style="display:flex; justify-content:space-between; font-size:0.75rem; padding:0.3rem 0;">
+                <span style="color:var(--text-muted);">Last Update</span>
+                <span style="font-weight:600; color:var(--text-muted); font-size:0.7rem;">Live (5s)</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Legend -->
+          <div class="glass-card" style="padding:1rem;">
+            <div style="font-family:'Rajdhani',sans-serif; font-weight:700; font-size:0.9rem; margin-bottom:0.75rem;">🔑 Legend</div>
+            <div style="display:flex; flex-direction:column; gap:0.4rem; font-size:0.73rem;">
+              <div style="display:flex; align-items:center; gap:0.5rem;"><div style="width:14px;height:4px;border-radius:2px;background:#10b981;flex-shrink:0;"></div>Primary Evac Route</div>
+              <div style="display:flex; align-items:center; gap:0.5rem;"><div style="width:14px;height:4px;border-radius:2px;background:#f59e0b;border-top:2px dashed #f59e0b;flex-shrink:0;"></div>Secondary Route</div>
+              <div style="display:flex; align-items:center; gap:0.5rem;"><div style="width:12px;height:12px;border-radius:50%;background:#3b82f620;border:2px dashed #3b82f6;flex-shrink:0;"></div>Flood Zone</div>
+              <div style="display:flex; align-items:center; gap:0.5rem;"><div style="width:12px;height:12px;border-radius:50%;background:#ea580c20;border:2px dashed #ea580c;flex-shrink:0;"></div>Seismic Zone</div>
+              <div style="display:flex; align-items:center; gap:0.5rem;"><div style="width:12px;height:12px;border-radius:50%;background:#7c3aed15;border:2px dashed #7c3aed;flex-shrink:0;"></div>Weather Alert</div>
+              <div style="display:flex; align-items:center; gap:0.5rem;"><div style="font-size:0.85rem;">🔥</div>Fire Alert Marker</div>
+              <div style="display:flex; align-items:center; gap:0.5rem;"><div style="font-size:0.85rem;">📡</div>Sensor Station</div>
+              <div style="display:flex; align-items:center; gap:0.5rem;"><div style="font-size:0.85rem;">🦺</div>Rescue Team</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Zone Detail Cards -->
+      <div style="margin-top:1.5rem;">
+        <h3 style="margin-bottom:1rem; font-family:'Rajdhani',sans-serif;">🗺️ Active Disaster Zones — Click to Fly</h3>
+        <div style="display:grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap:1rem;">
+
+          <div class="glass-card" style="padding:1.25rem; border-left:3px solid #ef4444; cursor:pointer;" onclick="MapModule.flyToZone(26.14,91.74,9); App.navigateTo('map');">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:0.75rem;">
+              <div>
+                <div style="font-family:'Rajdhani',sans-serif; font-weight:700; font-size:1rem;">🌊 Brahmaputra Flood Plain</div>
+                <div style="font-size:0.72rem; color:var(--text-muted);">📍 Guwahati, Assam</div>
+              </div>
+              <span class="risk-pill risk-critical">Critical</span>
+            </div>
+            <div style="font-size:0.8rem; color:var(--text-secondary); margin-bottom:0.6rem;">Population at risk: <strong>340,000</strong> • Water: <strong style="color:#2563eb;">8.4m</strong></div>
+            <div style="height:5px; background:var(--border); border-radius:99px; overflow:hidden;">
+              <div style="height:100%; width:85%; background:linear-gradient(90deg,#1d4ed8,#3b82f6); border-radius:99px;"></div>
+            </div>
+          </div>
+
+          <div class="glass-card" style="padding:1.25rem; border-left:3px solid #ef4444; cursor:pointer;" onclick="MapModule.flyToZone(19.81,85.83,9); App.navigateTo('map');">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:0.75rem;">
+              <div>
+                <div style="font-family:'Rajdhani',sans-serif; font-weight:700; font-size:1rem;">🌀 Odisha Coast Cyclone</div>
+                <div style="font-size:0.72rem; color:var(--text-muted);">📍 Puri, Odisha</div>
+              </div>
+              <span class="risk-pill risk-critical">Critical</span>
+            </div>
+            <div style="font-size:0.8rem; color:var(--text-secondary); margin-bottom:0.6rem;">Population at risk: <strong>560,000</strong> • Wind: <strong style="color:#7c3aed;">142km/h</strong></div>
+            <div style="height:5px; background:var(--border); border-radius:99px; overflow:hidden;">
+              <div style="height:100%; width:78%; background:linear-gradient(90deg,#7c3aed,#a78bfa); border-radius:99px;"></div>
+            </div>
+          </div>
+
+          <div class="glass-card" style="padding:1.25rem; border-left:3px solid #f59e0b; cursor:pointer;" onclick="MapModule.flyToZone(31.10,77.17,8); App.navigateTo('map');">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:0.75rem;">
+              <div>
+                <div style="font-family:'Rajdhani',sans-serif; font-weight:700; font-size:1rem;">🪨 Himalayan Seismic Zone V</div>
+                <div style="font-size:0.72rem; color:var(--text-muted);">📍 Pithoragarh, Uttarakhand</div>
+              </div>
+              <span class="risk-pill risk-high">High</span>
+            </div>
+            <div style="font-size:0.8rem; color:var(--text-secondary); margin-bottom:0.6rem;">Population at risk: <strong>1.2M</strong> • Last quake: <strong style="color:#ea580c;">3.8R</strong></div>
+            <div style="height:5px; background:var(--border); border-radius:99px; overflow:hidden;">
+              <div style="height:100%; width:62%; background:linear-gradient(90deg,#ea580c,#f97316); border-radius:99px;"></div>
+            </div>
+          </div>
+
+          <div class="glass-card" style="padding:1.25rem; border-left:3px solid #ef4444; cursor:pointer;" onclick="MapModule.flyToZone(13.22,80.32,12); App.navigateTo('map');">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:0.75rem;">
+              <div>
+                <div style="font-family:'Rajdhani',sans-serif; font-weight:700; font-size:1rem;">🔥 Chennai Ennore Port Fire</div>
+                <div style="font-size:0.72rem; color:var(--text-muted);">📍 Ennore, Tamil Nadu</div>
+              </div>
+              <span class="risk-pill risk-critical">Fire</span>
+            </div>
+            <div style="font-size:0.8rem; color:var(--text-secondary); margin-bottom:0.6rem;">HAZCHEM active • Exclusion: <strong style="color:#ef4444;">500m</strong></div>
+            <div style="height:5px; background:var(--border); border-radius:99px; overflow:hidden;">
+              <div style="height:100%; width:90%; background:linear-gradient(90deg,#ef4444,#f97316); border-radius:99px; animation:badge-pulse 1s ease infinite;"></div>
+            </div>
+          </div>
+
+          <div class="glass-card" style="padding:1.25rem; border-left:3px solid #7c3aed; cursor:pointer;" onclick="MapModule.flyToZone(20.3,88.0,7); App.navigateTo('map');">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:0.75rem;">
+              <div>
+                <div style="font-family:'Rajdhani',sans-serif; font-weight:700; font-size:1rem;">🌀 Cyclone — Bay of Bengal</div>
+                <div style="font-size:0.72rem; color:var(--text-muted);">📍 Bay of Bengal</div>
+              </div>
+              <span class="risk-pill risk-critical">Critical</span>
+            </div>
+            <div style="font-size:0.8rem; color:var(--text-secondary); margin-bottom:0.6rem;">Landfall in: <strong style="color:#7c3aed;">18 hrs</strong> • Wind: <strong>142 km/h</strong></div>
+            <div style="height:5px; background:var(--border); border-radius:99px; overflow:hidden;">
+              <div style="height:100%; width:82%; background:linear-gradient(90deg,#7c3aed,#a78bfa); border-radius:99px;"></div>
+            </div>
+          </div>
+
+          <div class="glass-card" style="padding:1.25rem; border-left:3px solid #f59e0b; cursor:pointer;" onclick="MapModule.flyToZone(27.5,73.5,8); App.navigateTo('map');">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:0.75rem;">
+              <div>
+                <div style="font-family:'Rajdhani',sans-serif; font-weight:700; font-size:1rem;">☀️ Heatwave — Rajasthan</div>
+                <div style="font-size:0.72rem; color:var(--text-muted);">📍 Barmer &amp; Jaisalmer</div>
+              </div>
+              <span class="risk-pill risk-high">High</span>
+            </div>
+            <div style="font-size:0.8rem; color:var(--text-secondary); margin-bottom:0.6rem;">Max temp: <strong style="color:#f59e0b;">48°C</strong> • Advisory: Stay Indoors</div>
+            <div style="height:5px; background:var(--border); border-radius:99px; overflow:hidden;">
+              <div style="height:100%; width:68%; background:linear-gradient(90deg,#f59e0b,#fbbf24); border-radius:99px;"></div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════════ -->
+    <!--   SECTION 3: ANALYTICS                              -->
+    <!-- ═══════════════════════════════════════════════════ -->
+    <section class="section" id="section-analytics" aria-label="Sensor analytics">
+      <div class="section-header">
+        <div class="section-title">
+          <div class="section-icon">📈</div>
+          <div>
+            <h2>Sensor Analytics</h2>
+            <p style="font-size:0.82rem; color:var(--text-muted); margin-top:0.2rem;">24-hour historical data across all sensor networks</p>
+          </div>
+        </div>
+        <div style="display:flex; gap:0.75rem;">
+          <div class="tabs">
+            <button class="tab-btn active" id="tab-24h" onclick="setTimeRange('24h')">24H</button>
+            <button class="tab-btn" id="tab-7d" onclick="setTimeRange('7d')">7D</button>
+            <button class="tab-btn" id="tab-30d" onclick="setTimeRange('30d')">30D</button>
+          </div>
+          <button class="btn btn-outline btn-sm" onclick="Charts.updateCharts(); Alerts.showToast('success', 'Charts refreshed', 'All analytics updated with latest data')">🔄 Refresh</button>
+          <button class="btn btn-outline btn-sm" onclick="Alerts.showToast('medium', 'Export started', 'Sensor data exported as CSV')">📥 Export</button>
+        </div>
+      </div>
+
+      <div class="charts-grid">
+        <!-- Temperature & Smoke -->
+        <div class="chart-card">
+          <div class="chart-header">
+            <div class="chart-title">🌡️ Temperature & Smoke Density</div>
+            <div style="display:flex; align-items:center; gap:0.5rem;">
+              <div class="live-indicator"><div class="live-dot"></div> LIVE</div>
+            </div>
+          </div>
+          <canvas id="temp-chart" height="120"></canvas>
+        </div>
+
+        <!-- Seismic -->
+        <div class="chart-card">
+          <div class="chart-header">
+            <div class="chart-title">🪨 Seismic Activity (Richter Scale)</div>
+            <button class="btn btn-outline btn-sm" onclick="Alerts.showToast('medium', 'Download', 'Seismic data downloaded')">↓ CSV</button>
+          </div>
+          <canvas id="seismic-chart" height="120"></canvas>
+        </div>
+
+        <!-- Radar -->
+        <div class="chart-card">
+          <div class="chart-header">
+            <div class="chart-title">🎯 Multi-Sensor Risk Radar</div>
+            <button class="btn btn-outline btn-sm" onclick="Charts.updateCharts()">🔄</button>
+          </div>
+          <canvas id="radar-chart" height="220"></canvas>
+        </div>
+
+        <!-- Gas & Flood -->
+        <div class="chart-card">
+          <div class="chart-header">
+            <div class="chart-title">⚗️ Gas Level vs Flood Level</div>
+            <div class="live-indicator"><div class="live-dot"></div> LIVE</div>
+          </div>
+          <canvas id="gas-flood-chart" height="120"></canvas>
+        </div>
+      </div>
+
+      <!-- Alert Distribution -->
+      <div style="display:grid; grid-template-columns: 1fr 2fr; gap:1.5rem;">
+        <div class="chart-card" style="display:flex; flex-direction:column; align-items:center; justify-content:center;">
+          <div class="chart-title" style="margin-bottom:1rem; align-self:flex-start;">📊 Alert Distribution</div>
+          <canvas id="alert-dist-chart" height="200"></canvas>
+          <div style="margin-top:1rem; text-align:center;">
+            <div style="font-family:'Orbitron',monospace; font-size:1.8rem; font-weight:700; color:var(--accent-blue);">71</div>
+            <div style="font-size:0.75rem; color:var(--text-muted);">Total Alerts (24h)</div>
+          </div>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-title" style="margin-bottom:1.25rem;">📋 Sensor Summary Table</div>
+          <table class="authority-table">
+            <thead>
+              <tr>
+                <th>Sensor</th>
+                <th>Current Value</th>
+                <th>Avg (24h)</th>
+                <th>Peak</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>🌡️ Temperature</td>
+                <td><strong>36.4°C</strong></td>
+                <td>34.2°C</td>
+                <td>42.1°C</td>
+                <td><span class="badge-warning sensor-status-badge">⚠ Warning</span></td>
+              </tr>
+              <tr>
+                <td>💨 Smoke</td>
+                <td><strong>187 PPM</strong></td>
+                <td>142 PPM</td>
+                <td>389 PPM</td>
+                <td><span class="badge-safe sensor-status-badge">✓ Safe</span></td>
+              </tr>
+              <tr>
+                <td>⚗️ Gas</td>
+                <td><strong>312 PPM</strong></td>
+                <td>245 PPM</td>
+                <td>678 PPM</td>
+                <td><span class="badge-safe sensor-status-badge">✓ Safe</span></td>
+              </tr>
+              <tr>
+                <td>🪨 Seismic</td>
+                <td><strong>3.2R</strong></td>
+                <td>2.1R</td>
+                <td>5.8R</td>
+                <td><span class="badge-safe sensor-status-badge">✓ Safe</span></td>
+              </tr>
+              <tr>
+                <td>🔍 Motion</td>
+                <td><strong>24 E/m</strong></td>
+                <td>18 E/m</td>
+                <td>67 E/m</td>
+                <td><span class="badge-safe sensor-status-badge">✓ Safe</span></td>
+              </tr>
+              <tr>
+                <td>🌊 Flood Level</td>
+                <td><strong>8.4m</strong></td>
+                <td>5.2m</td>
+                <td>11.2m</td>
+                <td><span class="badge-critical sensor-status-badge">🔴 Critical</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════════ -->
+    <!--   SECTION 4: ALERTS                                 -->
+    <!-- ═══════════════════════════════════════════════════ -->
+    <section class="section" id="section-alerts" aria-label="Live disaster alerts">
+      <div class="section-header">
+        <div class="section-title">
+          <div class="section-icon">🚨</div>
+          <div>
+            <h2>Live Disaster Alerts</h2>
+            <p style="font-size:0.82rem; color:var(--text-muted); margin-top:0.2rem;">Real-time alerts from across India — auto-updating every 8 seconds</p>
+          </div>
+        </div>
+        <div style="display:flex; gap:0.75rem; align-items:center; flex-wrap:wrap;">
+          <div class="tabs" id="alert-filter-tabs">
+            <button class="tab-btn active" onclick="filterAlerts('all', this)">All</button>
+            <button class="tab-btn" onclick="filterAlerts('critical', this)">🔴 Critical</button>
+            <button class="tab-btn" onclick="filterAlerts('high', this)">🟠 High</button>
+            <button class="tab-btn" onclick="filterAlerts('medium', this)">🟡 Medium</button>
+            <button class="tab-btn" onclick="filterAlerts('low', this)">🟢 Low</button>
+          </div>
+          <button class="btn btn-danger btn-sm" onclick="Alerts.showToast('critical', '🚨 Emergency Broadcast Activated', 'Mass notification sent to all registered devices in affected zones')">
+            📣 Broadcast All
+          </button>
+        </div>
+      </div>
+
+      <div style="display:grid; grid-template-columns: 2fr 1fr; gap:1.5rem;">
+        <!-- Alert Feed -->
+        <div>
+          <!-- Geo Permission Banner -->
+          <div id="geo-permission-banner" style="display:none; margin-bottom:1rem;"></div>
+
+          <div class="alert-feed" id="alert-feed" role="feed" aria-label="Alert feed" aria-live="polite">
+            <!-- Rendered by alerts.js -->
+          </div>
+        </div>
+
+        <!-- Alert Stats Sidebar -->
+        <div>
+          <!-- User Location Card (hidden until geo active) -->
+          <div id="geo-sidebar-card" class="glass-card" style="display:none; padding:1.25rem; margin-bottom:1.25rem; border-left:3px solid #2563eb; background:linear-gradient(135deg,rgba(37,99,235,0.05),rgba(79,70,229,0.03));"></div>
+
+          <div class="glass-card" style="padding:1.5rem; margin-bottom:1.25rem;">
+            <div style="font-family:'Rajdhani',sans-serif; font-weight:700; font-size:1.05rem; margin-bottom:1rem;">📊 Alert Statistics</div>
+            <div style="display:flex; flex-direction:column; gap:0.75rem;">
+              <div>
+                <div style="display:flex; justify-content:space-between; font-size:0.8rem; margin-bottom:0.25rem;">
+                  <span>🔴 Critical</span>
+                  <span style="font-weight:700; color:var(--danger);">5</span>
+                </div>
+                <div style="height:6px; background:var(--border); border-radius:99px; overflow:hidden;">
+                  <div style="height:100%; width:35%; background:var(--danger); border-radius:99px;"></div>
+                </div>
+              </div>
+              <div>
+                <div style="display:flex; justify-content:space-between; font-size:0.8rem; margin-bottom:0.25rem;">
+                  <span>🟠 High</span>
+                  <span style="font-weight:700; color:var(--warning);">12</span>
+                </div>
+                <div style="height:6px; background:var(--border); border-radius:99px; overflow:hidden;">
+                  <div style="height:100%; width:55%; background:var(--warning); border-radius:99px;"></div>
+                </div>
+              </div>
+              <div>
+                <div style="display:flex; justify-content:space-between; font-size:0.8rem; margin-bottom:0.25rem;">
+                  <span>🟡 Medium</span>
+                  <span style="font-weight:700; color:var(--info);">23</span>
+                </div>
+                <div style="height:6px; background:var(--border); border-radius:99px; overflow:hidden;">
+                  <div style="height:100%; width:72%; background:var(--info); border-radius:99px;"></div>
+                </div>
+              </div>
+              <div>
+                <div style="display:flex; justify-content:space-between; font-size:0.8rem; margin-bottom:0.25rem;">
+                  <span>🟢 Low</span>
+                  <span style="font-weight:700; color:var(--success);">31</span>
+                </div>
+                <div style="height:6px; background:var(--border); border-radius:99px; overflow:hidden;">
+                  <div style="height:100%; width:88%; background:var(--success); border-radius:99px;"></div>
+                </div>
+              </div>
+            </div>
+            <div class="divider"></div>
+            <div style="font-size:0.78rem; color:var(--text-muted); text-align:center;">Total active: <strong style="color:var(--text-primary);">71 alerts</strong> (last 24h)</div>
+          </div>
+
+          <!-- Emergency Contacts -->
+          <div class="glass-card" style="padding:1.5rem;">
+            <div style="font-family:'Rajdhani',sans-serif; font-weight:700; font-size:1.05rem; margin-bottom:1rem;">📞 Emergency Contacts</div>
+            <div style="display:flex; flex-direction:column; gap:0.6rem;">
+              <div style="display:flex; justify-content:space-between; align-items:center; padding:0.5rem 0; border-bottom:1px solid var(--border);">
+                <span style="font-size:0.8rem; font-weight:600;">🇮🇳 National Emergency</span>
+                <a href="tel:112" style="font-family:'Orbitron',monospace; font-weight:700; color:var(--danger); text-decoration:none; font-size:0.9rem;">112</a>
+              </div>
+              <div style="display:flex; justify-content:space-between; align-items:center; padding:0.5rem 0; border-bottom:1px solid var(--border);">
+                <span style="font-size:0.8rem; font-weight:600;">🦺 NDMA Helpline</span>
+                <a href="tel:1078" style="font-family:'Orbitron',monospace; font-weight:700; color:var(--warning); text-decoration:none; font-size:0.9rem;">1078</a>
+              </div>
+              <div style="display:flex; justify-content:space-between; align-items:center; padding:0.5rem 0; border-bottom:1px solid var(--border);">
+                <span style="font-size:0.8rem; font-weight:600;">🚒 Fire Services</span>
+                <a href="tel:101" style="font-family:'Orbitron',monospace; font-weight:700; color:var(--danger); text-decoration:none; font-size:0.9rem;">101</a>
+              </div>
+              <div style="display:flex; justify-content:space-between; align-items:center; padding:0.5rem 0; border-bottom:1px solid var(--border);">
+                <span style="font-size:0.8rem; font-weight:600;">🚑 Ambulance</span>
+                <a href="tel:108" style="font-family:'Orbitron',monospace; font-weight:700; color:var(--success); text-decoration:none; font-size:0.9rem;">108</a>
+              </div>
+              <div style="display:flex; justify-content:space-between; align-items:center; padding:0.5rem 0; border-bottom:1px solid var(--border);">
+                <span style="font-size:0.8rem; font-weight:600;">🌊 Coast Guard</span>
+                <a href="tel:1554" style="font-family:'Orbitron',monospace; font-weight:700; color:var(--info); text-decoration:none; font-size:0.9rem;">1554</a>
+              </div>
+              <div style="display:flex; justify-content:space-between; align-items:center; padding:0.5rem 0;">
+                <span style="font-size:0.8rem; font-weight:600;">🌦️ IMD Weather</span>
+                <a href="tel:011-24619943" style="font-family:'Orbitron',monospace; font-weight:700; color:var(--accent-indigo); text-decoration:none; font-size:0.8rem;">IMD Hotline</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════════ -->
+    <!--   SECTION 5: AUTHORITY PANEL                        -->
+    <!-- ═══════════════════════════════════════════════════ -->
+    <section class="section" id="section-authority" aria-label="Authority dashboard">
+      <div class="section-header">
+        <div class="section-title">
+          <div class="section-icon">🏛️</div>
+          <div>
+            <h2>Authority Dashboard</h2>
+            <p style="font-size:0.82rem; color:var(--text-muted); margin-top:0.2rem;">District-level risk overview, resource coordination, and response teams</p>
+          </div>
+        </div>
+        <div style="display:flex; gap:0.75rem;">
+          <button class="btn btn-primary" onclick="Alerts.showToast('success', 'Report generated', 'Situation report sent to all district DMs')">
+            📋 Generate SitRep
+          </button>
+          <button class="btn btn-outline btn-sm" onclick="Alerts.showToast('medium', 'Export', 'District data exported as Excel')">📥 Export</button>
+        </div>
+      </div>
+
+      <!-- Summary Cards Row -->
+      <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap:1rem; margin-bottom:1.5rem;">
+        <div class="kpi-card" style="--kpi-color: linear-gradient(90deg,#ef4444,#f97316); --kpi-icon-bg: rgba(239,68,68,0.1); --kpi-icon-color: var(--danger);">
+          <div class="kpi-icon">🏙️</div>
+          <div class="kpi-value">12</div>
+          <div class="kpi-label">Districts Critical</div>
+          <div class="kpi-bg-icon">🏙️</div>
+        </div>
+        <div class="kpi-card" style="--kpi-color: linear-gradient(90deg,#f59e0b,#f97316); --kpi-icon-bg: rgba(245,158,11,0.1); --kpi-icon-color: var(--warning);">
+          <div class="kpi-icon">🦺</div>
+          <div class="kpi-value">89</div>
+          <div class="kpi-label">Responders Active</div>
+          <div class="kpi-bg-icon">🦺</div>
+        </div>
+        <div class="kpi-card" style="--kpi-color: linear-gradient(90deg,#2563eb,#4f46e5); --kpi-icon-bg: rgba(37,99,235,0.1); --kpi-icon-color: var(--accent-blue);">
+          <div class="kpi-icon">🚁</div>
+          <div class="kpi-value">23</div>
+          <div class="kpi-label">Aircraft Deployed</div>
+          <div class="kpi-bg-icon">🚁</div>
+        </div>
+        <div class="kpi-card" style="--kpi-color: linear-gradient(90deg,#10b981,#06b6d4); --kpi-icon-bg: rgba(16,185,129,0.1); --kpi-icon-color: var(--success);">
+          <div class="kpi-icon">⛵</div>
+          <div class="kpi-value">156</div>
+          <div class="kpi-label">Boats Operational</div>
+          <div class="kpi-bg-icon">⛵</div>
+        </div>
+        <div class="kpi-card" style="--kpi-color: linear-gradient(90deg,#7c3aed,#4f46e5); --kpi-icon-bg: rgba(124,58,237,0.1); --kpi-icon-color: var(--accent-purple);">
+          <div class="kpi-icon">🏥</div>
+          <div class="kpi-value">48</div>
+          <div class="kpi-label">Field Hospitals</div>
+          <div class="kpi-bg-icon">🏥</div>
+        </div>
+        <div class="kpi-card" style="--kpi-color: linear-gradient(90deg,#0891b2,#2563eb); --kpi-icon-bg: rgba(8,145,178,0.1); --kpi-icon-color: #0891b2;">
+          <div class="kpi-icon">🍱</div>
+          <div class="kpi-value">2.4M</div>
+          <div class="kpi-label">Relief Kits Ready</div>
+          <div class="kpi-bg-icon">🍱</div>
+        </div>
+      </div>
+
+      <div class="authority-grid">
+        <!-- District Table -->
+        <div class="district-table-wrap">
+          <div class="table-header">
+            <div style="font-family:'Rajdhani',sans-serif; font-weight:700;">🏙️ District Risk Overview</div>
+            <input
+              type="text"
+              placeholder="Search district..."
+              style="border:1px solid var(--border); border-radius:8px; padding:0.4rem 0.75rem; font-size:0.8rem; font-family:'Inter',sans-serif; outline:none; background:var(--bg-primary); color:var(--text-primary);"
+              oninput="filterTable(this.value)"
+              id="district-search"
+            />
+          </div>
+          <div style="overflow-x:auto;">
+            <table class="authority-table" id="district-table">
+              <thead>
+                <tr>
+                  <th>District</th>
+                  <th>State</th>
+                  <th>Risk Level</th>
+                  <th>Teams</th>
+                  <th>Resources</th>
+                  <th>Last Update</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="district-tbody">
+                <!-- Rendered by app.js -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Response Teams + Recommendations -->
+        <div style="display:flex; flex-direction:column; gap:1.25rem;">
+          <!-- Response Teams -->
+          <div class="glass-card" style="padding:1.5rem;">
+            <div style="font-family:'Rajdhani',sans-serif; font-weight:700; font-size:1.05rem; margin-bottom:1rem;">🦺 Response Teams Status</div>
+            <div class="response-cards" id="response-teams">
+              <!-- Rendered by app.js -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recommendations -->
+      <div style="margin-top:1.5rem;">
+        <div class="section-header" style="margin-bottom:1rem;">
+          <div class="section-title">
+            <div class="section-icon" style="width:36px;height:36px;font-size:1rem;">🎯</div>
+            <h3>AI-Powered Emergency Recommendations</h3>
+          </div>
+          <button class="btn btn-outline btn-sm" onclick="Alerts.showToast('medium', 'Refreshed', 'AI recommendations updated based on latest sensor data')">🤖 Refresh AI</button>
+        </div>
+        <div id="recommendations">
+          <!-- Rendered by app.js -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ═══════════════════════════════════════════════════ -->
+  <!--   SECTION 6: EMERGENCY BROADCAST CENTER            -->
+  <!-- ═══════════════════════════════════════════════════ -->
+  <section class="section" id="section-broadcast" aria-label="Emergency broadcast center" style="background:var(--bg-primary); padding-top:1.5rem;">
+    <div class="section-header">
+      <div class="section-title">
+        <div class="section-icon" style="background:linear-gradient(135deg,#ef4444,#dc2626); color:white;">📣</div>
+        <div>
+          <h2>Emergency Broadcast Center</h2>
+          <p style="font-size:0.82rem; color:var(--text-muted); margin-top:0.2rem;">Send real-time disaster warnings to people via SMS, Telegram, WhatsApp, Email &amp; Browser Push</p>
+        </div>
+      </div>
+      <div style="display:flex; gap:0.75rem; align-items:center; flex-wrap:wrap;">
+        <div id="bc-severity" style="padding:0.3rem 0.85rem; border-radius:99px; font-size:0.75rem; font-weight:700; background:#ef444420; color:#ef4444; border:1px solid #ef444440;">RED ALERT</div>
+        <button class="btn btn-danger" id="bc-send-btn" onclick="Broadcast.handleSend()" style="font-size:0.85rem; font-weight:800; letter-spacing:0.03em;">
+          🚨 SEND EMERGENCY BROADCAST
+        </button>
+      </div>
+    </div>
+
+    <!-- Channel Status Bar -->
+    <div style="display:flex; gap:0.75rem; margin-bottom:1.5rem; flex-wrap:wrap; padding:1rem; background:linear-gradient(135deg,rgba(239,68,68,0.05),rgba(37,99,235,0.05)); border-radius:12px; border:1px solid var(--border);">
+      <div style="font-size:0.72rem; font-weight:700; color:var(--text-muted); align-self:center; margin-right:0.5rem;">Broadcast via:</div>
+
+      <label style="display:flex; align-items:center; gap:0.4rem; cursor:pointer; padding:0.4rem 0.75rem; border-radius:8px; border:1px solid #10b98140; background:#10b98108; font-size:0.78rem; font-weight:600;">
+        <input type="checkbox" id="ch-browser" checked style="accent-color:#10b981;">
+        🔔 Browser Push
+        <span style="font-size:0.65rem; color:#10b981; font-weight:700;">FREE</span>
+      </label>
+
+      <label style="display:flex; align-items:center; gap:0.4rem; cursor:pointer; padding:0.4rem 0.75rem; border-radius:8px; border:1px solid #2563eb40; background:#2563eb08; font-size:0.78rem; font-weight:600;">
+        <input type="checkbox" id="ch-telegram" style="accent-color:#2563eb;">
+        ✈️ Telegram
+        <span style="font-size:0.65rem; color:#2563eb; font-weight:700;">FREE</span>
+      </label>
+
+      <label style="display:flex; align-items:center; gap:0.4rem; cursor:pointer; padding:0.4rem 0.75rem; border-radius:8px; border:1px solid #f9731640; background:#f9731608; font-size:0.78rem; font-weight:600;">
+        <input type="checkbox" id="ch-sms" style="accent-color:#f97316;">
+        📱 SMS India
+        <span style="font-size:0.65rem; color:#f97316; font-weight:700;">FAST2SMS</span>
+      </label>
+
+      <label style="display:flex; align-items:center; gap:0.4rem; cursor:pointer; padding:0.4rem 0.75rem; border-radius:8px; border:1px solid #10b98140; background:#10b98108; font-size:0.78rem; font-weight:600;">
+        <input type="checkbox" id="ch-whatsapp" style="accent-color:#10b981;">
+        💬 WhatsApp
+        <span style="font-size:0.65rem; color:#10b981; font-weight:700;">CALLMEBOT</span>
+      </label>
+
+      <label style="display:flex; align-items:center; gap:0.4rem; cursor:pointer; padding:0.4rem 0.75rem; border-radius:8px; border:1px solid #6366f140; background:#6366f108; font-size:0.78rem; font-weight:600;">
+        <input type="checkbox" id="ch-email" style="accent-color:#6366f1;">
+        📧 Email
+        <span style="font-size:0.65rem; color:#6366f1; font-weight:700;">EMAILJS</span>
+      </label>
+    </div>
+
+    <!-- Main 3-column grid -->
+    <div style="display:grid; grid-template-columns: 1fr 1.4fr 1fr; gap:1.25rem; align-items:start;">
+
+      <!-- LEFT: District Selector -->
+      <div class="glass-card" style="padding:1.25rem;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem;">
+          <div style="font-family:'Rajdhani',sans-serif; font-weight:700; font-size:0.95rem;">📍 Target Districts</div>
+          <span id="bc-district-count" style="font-family:'Orbitron',monospace; font-size:0.8rem; font-weight:700; color:#ef4444;">0</span>
+        </div>
+        <div style="margin-bottom:0.5rem; display:flex; gap:0.4rem;">
+          <button class="btn btn-outline btn-sm" onclick="document.querySelectorAll('.district-checkbox').forEach(c=>{c.checked=true}); Broadcast.updatePreview()" style="font-size:0.68rem;">All India</button>
+          <button class="btn btn-outline btn-sm" onclick="document.querySelectorAll('.district-checkbox').forEach(c=>{c.checked=false}); Broadcast.updatePreview()" style="font-size:0.68rem;">Clear All</button>
+        </div>
+        <div id="bc-districts" style="max-height:380px; overflow-y:auto; padding-right:0.25rem;"></div>
+      </div>
+
+      <!-- CENTER: Template + Message -->
+      <div style="display:flex; flex-direction:column; gap:1.1rem;">
+
+        <!-- Alert Templates -->
+        <div class="glass-card" style="padding:1.25rem;">
+          <div style="font-family:'Rajdhani',sans-serif; font-weight:700; font-size:0.95rem; margin-bottom:0.75rem;">📥 Alert Templates</div>
+          <div id="bc-templates" style="display:flex; gap:0.5rem; flex-wrap:wrap;"></div>
+        </div>
+
+        <!-- Message composer -->
+        <div class="glass-card" style="padding:1.25rem;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.6rem;">
+            <div style="font-family:'Rajdhani',sans-serif; font-weight:700; font-size:0.95rem;">✏️ Message</div>
+            <button class="btn btn-outline btn-sm" onclick="document.getElementById('bc-message').value=''; Broadcast.updatePreview()" style="font-size:0.68rem;">Clear</button>
+          </div>
+          <textarea id="bc-message" rows="10" oninput="Broadcast.updatePreview()"
+            style="width:100%; border:1px solid var(--border); border-radius:10px; padding:0.75rem; font-family:'Inter',sans-serif; font-size:0.78rem; resize:vertical; outline:none; background:var(--bg-secondary); color:var(--text-primary); line-height:1.65;"
+            placeholder="Select a template above, or type a custom message..."></textarea>
+          <div style="text-align:right; font-size:0.68rem; color:var(--text-muted); margin-top:0.3rem;" id="bc-char-count"></div>
+        </div>
+
+        <!-- Phone numbers for SMS -->
+        <div class="glass-card" style="padding:1.25rem;">
+          <div style="font-family:'Rajdhani',sans-serif; font-weight:700; font-size:0.9rem; margin-bottom:0.5rem;">📱 SMS Numbers <span style="font-size:0.7rem; color:var(--text-muted); font-weight:400;">(one per line, Indian mobile)</span></div>
+          <textarea id="bc-phones" rows="3" placeholder="9876543210&#10;8765432109&#10;7654321098"
+            style="width:100%; border:1px solid var(--border); border-radius:8px; padding:0.6rem; font-family:'Courier New',monospace; font-size:0.78rem; resize:vertical; outline:none; background:var(--bg-secondary); color:var(--text-primary);"></textarea>
+        </div>
+
+        <!-- Email addresses -->
+        <div class="glass-card" style="padding:1.25rem;">
+          <div style="font-family:'Rajdhani',sans-serif; font-weight:700; font-size:0.9rem; margin-bottom:0.5rem;">📧 Email Addresses <span style="font-size:0.7rem; color:var(--text-muted); font-weight:400;">(one per line)</span></div>
+          <textarea id="bc-emails" rows="3" placeholder="dm@guwahati.gov.in&#10;ndrf.team3@ndma.gov.in"
+            style="width:100%; border:1px solid var(--border); border-radius:8px; padding:0.6rem; font-family:'Courier New',monospace; font-size:0.78rem; resize:vertical; outline:none; background:var(--bg-secondary); color:var(--text-primary);"></textarea>
+        </div>
+      </div>
+
+      <!-- RIGHT: Preview + History + Setup Guide -->
+      <div style="display:flex; flex-direction:column; gap:1.1rem;">
+
+        <!-- Live Message Preview -->
+        <div class="glass-card" style="padding:1.25rem; border:1.5px solid #ef444430;">
+          <div style="display:flex; align-items:center; gap:0.5rem; margin-bottom:0.6rem;">
+            <div style="width:8px; height:8px; border-radius:50%; background:#ef4444; animation:pulse 1s ease infinite;"></div>
+            <div style="font-family:'Rajdhani',sans-serif; font-weight:700; font-size:0.9rem;">Live Preview</div>
+          </div>
+          <div id="bc-preview-text" style="font-size:0.73rem; color:var(--text-secondary); line-height:1.7; white-space:pre-wrap; max-height:200px; overflow-y:auto; background:var(--bg-secondary); border-radius:8px; padding:0.75rem;">Select a template to preview...</div>
+        </div>
+
+        <!-- Send Result -->
+        <div id="bc-result" class="glass-card" style="padding:1.25rem; display:none;"></div>
+
+        <!-- Setup Guide -->
+        <div class="glass-card" style="padding:1.25rem; border-left:3px solid #2563eb;">
+          <div style="font-family:'Rajdhani',sans-serif; font-weight:700; font-size:0.9rem; margin-bottom:0.75rem;">⚡ Quick Setup</div>
+
+          <div style="display:flex; flex-direction:column; gap:0.75rem;">
+            <div style="padding:0.6rem; background:var(--bg-secondary); border-radius:8px; font-size:0.72rem;">
+              <div style="font-weight:700; color:#10b981; margin-bottom:0.25rem;">🔔 Browser Push — Works NOW!</div>
+              <div style="color:var(--text-muted);">Just click Send — browser will ask to allow notifications. No setup needed.</div>
+            </div>
+
+            <div style="padding:0.6rem; background:var(--bg-secondary); border-radius:8px; font-size:0.72rem;">
+              <div style="font-weight:700; color:#2563eb; margin-bottom:0.25rem;">✈️ Telegram</div>
+              <ol style="color:var(--text-muted); padding-left:1rem; margin:0; line-height:1.8;">
+                <li>Open Telegram → search <strong>@BotFather</strong></li>
+                <li>Send <code>/newbot</code> → copy the token</li>
+                <li>Create a district channel, add bot as admin</li>
+                <li>Paste token &amp; chat ID in <code>config.js</code></li>
+              </ol>
+            </div>
+
+            <div style="padding:0.6rem; background:var(--bg-secondary); border-radius:8px; font-size:0.72rem;">
+              <div style="font-weight:700; color:#f97316; margin-bottom:0.25rem;">📱 SMS (Fast2SMS)</div>
+              <ol style="color:var(--text-muted); padding-left:1rem; margin:0; line-height:1.8;">
+                <li>Register at <strong>fast2sms.com</strong></li>
+                <li>Go to API — Default Route</li>
+                <li>Copy API key → paste in <code>config.js</code></li>
+                <li>Add phone numbers in the SMS field</li>
+              </ol>
+            </div>
+
+            <div style="padding:0.6rem; background:var(--bg-secondary); border-radius:8px; font-size:0.72rem;">
+              <div style="font-weight:700; color:#10b981; margin-bottom:0.25rem;">💬 WhatsApp (CallMeBot)</div>
+              <ol style="color:var(--text-muted); padding-left:1rem; margin:0; line-height:1.8;">
+                <li>Save <strong>+34 644 44 70 57</strong> in contacts</li>
+                <li>Send: <em>"I allow callmebot to send me messages"</em></li>
+                <li>You'll get your API key in 2 minutes</li>
+                <li>Add phone &amp; key to <code>config.js</code></li>
+              </ol>
+            </div>
+
+            <div style="padding:0.6rem; background:var(--bg-secondary); border-radius:8px; font-size:0.72rem;">
+              <div style="font-weight:700; color:#6366f1; margin-bottom:0.25rem;">📧 Email (EmailJS)</div>
+              <ol style="color:var(--text-muted); padding-left:1rem; margin:0; line-height:1.8;">
+                <li>Sign up at <strong>emailjs.com</strong> (free)</li>
+                <li>Add Email Service (Gmail/Outlook)</li>
+                <li>Create template with <code>{{message}}</code></li>
+                <li>Copy 3 IDs → paste in <code>config.js</code></li>
+              </ol>
+            </div>
+          </div>
+        </div>
+
+        <!-- Broadcast History -->
+        <div class="glass-card" style="padding:1.25rem;">
+          <div style="font-family:'Rajdhani',sans-serif; font-weight:700; font-size:0.9rem; margin-bottom:0.75rem;">📜 Broadcast History</div>
+          <div id="bc-history"><div style="text-align:center; color:var(--text-muted); font-size:0.8rem; padding:1.5rem;">No broadcasts sent yet</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════════ -->
+  <!--   FOOTER                                              -->
+  <!-- ══════════════════════════════════════════════════════ -->
+  <footer role="contentinfo">
+    <div class="footer-logo">🛡️ PralayShield</div>
+    <div class="footer-text">
+      Intelligent Multi-Sensor Disaster Management System for India<br />
+      Powered by NDMA guidelines • Integrates with IMD, NDRF, INCOIS data feeds
+    </div>
+    <div class="footer-links">
+      <a href="#" onclick="App.navigateTo('dashboard')">Dashboard</a>
+      <a href="#" onclick="App.navigateTo('map')">Live Map</a>
+      <a href="#" onclick="App.navigateTo('analytics')">Analytics</a>
+      <a href="#" onclick="App.navigateTo('alerts')">Alerts</a>
+      <a href="#" onclick="App.navigateTo('authority')">Authority Panel</a>
+      <a href="https://ndma.gov.in" target="_blank" rel="noopener">NDMA</a>
+      <a href="https://mausam.imd.gov.in" target="_blank" rel="noopener">IMD</a>
+    </div>
+    <div style="margin-top:1rem; font-size:0.7rem; color:var(--text-muted);">
+      © 2026 PralayShield | Built for disaster preparedness and rapid response in India
+    </div>
+  </footer>
+
+  <!-- ══════════════════════════════════════════════════════ -->
+  <!--   AI CHATBOT                                          -->
+  <!-- ══════════════════════════════════════════════════════ -->
+  <button class="chatbot-fab" id="chatbot-fab" aria-label="Open AI emergency assistant" title="Open AI Emergency Assistant">
+    🤖
+  </button>
+
+  <div class="chatbot-panel" id="chatbot-panel" role="dialog" aria-label="AI Emergency Assistant" aria-modal="true">
+    <div class="chatbot-header">
+      <div class="chatbot-avatar" aria-hidden="true">🛡️</div>
+      <div>
+        <div class="chatbot-title">PRALAY-AI</div>
+        <div class="chatbot-subtitle">Emergency Intelligence Assistant</div>
+      </div>
+      <button class="chatbot-close" id="chatbot-close" aria-label="Close chatbot">✕</button>
+    </div>
+
+    <div class="chatbot-messages" id="chatbot-messages" role="log" aria-live="polite" aria-label="Chat messages">
+      <!-- Messages rendered by chatbot.js -->
+    </div>
+
+    <div class="quick-actions" role="group" aria-label="Quick questions">
+      <button class="quick-btn" onclick="Chatbot.sendQuickMessage('What are the current critical disaster zones?')">🔴 Critical Zones</button>
+      <button class="quick-btn" onclick="Chatbot.sendQuickMessage('What should I do during a flood?')">🌊 Flood Protocol</button>
+      <button class="quick-btn" onclick="Chatbot.sendQuickMessage('Earthquake safety guidelines for India')">🪨 Earthquake</button>
+      <button class="quick-btn" onclick="Chatbot.sendQuickMessage('What are the cyclone evacuation procedures?')">🌀 Cyclone</button>
+      <button class="quick-btn" onclick="Chatbot.sendQuickMessage('Emergency helpline numbers India')">📞 Helplines</button>
+      <button class="quick-btn" onclick="Chatbot.sendQuickMessage('How to prepare a disaster emergency kit?')">🎒 Emergency Kit</button>
+    </div>
+
+    <div class="chatbot-input-area">
+      <input
+        type="text"
+        class="chatbot-input"
+        id="chatbot-input"
+        placeholder="Ask about disaster protocols, alerts, resources..."
+        aria-label="Chat message input"
+        maxlength="500"
+      />
+      <button class="chatbot-send" id="chatbot-send" aria-label="Send message">
+        ➤
+      </button>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════ -->
+  <!--   SCRIPTS                                             -->
+  <!-- ══════════════════════════════════════════════════════ -->
+  <script src="config.js"></script>
+  <script src="js/firebase.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/alerts.js"></script>
+  <script src="js/dashboard.js"></script>
+  <script src="js/map.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/chatbot.js"></script>
+  <script src="js/broadcast.js"></script>
+  <script src="js/realdata.js"></script>
+  <script src="js/analysis.js"></script>
+  <script src="js/geoalert.js"></script>
+  <script src="js/pi_sensor.js"></script>
+  <script src="js/app.js"></script>
+
+  <script>
+    // ── Inline Utilities ──────────────────────────────────
+
+    // Time range filter
+    function setTimeRange(range) {
+      document.querySelectorAll('#tab-24h, #tab-7d, #tab-30d').forEach(b => b.classList.remove('active'));
+      document.getElementById(`tab-${range}`)?.classList.add('active');
+      Charts.updateCharts();
+      Alerts.showToast('medium', 'Time range updated', `Analytics showing ${range} data`);
+    }
+
+    // Alert filter
+    function filterAlerts(type, btn) {
+      document.querySelectorAll('#alert-filter-tabs .tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const items = document.querySelectorAll('.alert-item');
+      items.forEach(item => {
+        if (type === 'all' || item.classList.contains(type)) {
+          item.style.display = 'flex';
+        } else {
+          item.style.display = 'none';
+        }
+      });
+    }
+
+    // District table search
+    function filterTable(query) {
+      const rows = document.querySelectorAll('#district-tbody tr');
+      const q = query.toLowerCase();
+      rows.forEach(row => {
+        const text = row.textContent.toLowerCase();
+        row.style.display = text.includes(q) ? '' : 'none';
+      });
+    }
+
+    // Map is initialized lazily when the map section is visited (see app.js)
+
+    // ── Auth guard + session display ──────────────────────────
+    (function psAuthInit() {
+      let psUser = null;
+      try { psUser = JSON.parse(localStorage.getItem('ps_user') || 'null'); } catch(e) {}
+
+      if (psUser && psUser.Email) {
+        // Show user pill
+        const pill = document.getElementById('user-pill');
+        const logoutBtn = document.getElementById('logout-btn');
+        if (pill) {
+          pill.style.display = 'flex';
+          document.getElementById('user-pill-name').textContent =
+            psUser.Name || psUser.Email.split('@')[0];
+          const loc = [psUser.District, psUser.State].filter(Boolean).join(', ');
+          const locEl = document.getElementById('user-pill-loc');
+          if (loc && locEl) locEl.textContent = '· ' + loc;
+        }
+        if (logoutBtn) logoutBtn.style.display = 'flex';
+
+        // Update location if we have GPS and user didn't already have one
+        if (!psUser.State && navigator.geolocation) {
+          navigator.geolocation.getCurrentPosition(async pos => {
+            try {
+              const { latitude: lat, longitude: lng } = pos.coords;
+              const r = await fetch(
+                `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&zoom=10&addressdetails=1`,
+                { headers: { 'Accept-Language': 'en' } }
+              );
+              const d = await r.json();
+              const a = d.address || {};
+              const state    = a.state || '';
+              const district = a.county || a.city_district || a.city || a.town || '';
+              if (state) {
+                await fetch('http://localhost:3001/api/update-location', {
+                  method: 'PATCH',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ email: psUser.Email, state, district, lat, lng }),
+                });
+                psUser.State = state; psUser.District = district;
+                localStorage.setItem('ps_user', JSON.stringify(psUser));
+              }
+            } catch(_) {}
+          }, () => {}, { timeout: 8000 });
+        }
+      }
+      // Do NOT hard-redirect — allow unauthenticated browsing but show login prompt
+    })();
+
+    function psLogout() {
+      if (!confirm('Sign out of PralayShield?')) return;
+      localStorage.removeItem('ps_user');
+      window.location.href = 'login.html';
+    }
+
+    // Responsive nav
+    window.addEventListener('resize', () => {
+      const hamburger = document.getElementById('hamburger-btn');
+      if (hamburger) {
+        hamburger.style.display = window.innerWidth <= 768 ? 'flex' : 'none';
+      }
+    });
+    // Initial check
+    const hamburger = document.getElementById('hamburger-btn');
+    if (hamburger) hamburger.style.display = window.innerWidth <= 768 ? 'flex' : 'none';
+  </script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+# Node.js dependencies (install with: npm install)
+node_modules/
+
+# User database — contains private registration data
+data/
+
+# API keys — copy config.example.js -> config.js and add your own keys
+# config.js
+
+# OS junk
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor folders
+.vscode/
+.idea/
+
+# Build outputs
+dist/
+build/
+
+# Logs
+*.log
+npm-debug.log*
